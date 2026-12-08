@@ -1,0 +1,823 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Qia Rage Game</title>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+}
+
+body {
+    min-height: 100vh;
+    font-family: 'Segoe UI', sans-serif;
+    color: white;
+    background:
+        radial-gradient(circle at 15% 10%, #ff65bd55, transparent 35%),
+        radial-gradient(circle at 90% 90%, #7755ff66, transparent 35%),
+        #17132c;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 15px;
+    overflow-x: hidden;
+    user-select: none;
+}
+
+.container {
+    width: 100%;
+    max-width: 700px;
+    background: rgba(255,255,255,.09);
+    border: 1px solid #ffffff25;
+    border-radius: 25px;
+    padding: 22px;
+    text-align: center;
+    box-shadow: 0 20px 60px #0006;
+    backdrop-filter: blur(15px);
+}
+
+h1 {
+    color: #ff8bd1;
+    font-size: clamp(28px, 6vw, 42px);
+    text-shadow: 0 0 20px #ff40b5;
+    margin-bottom: 10px;
+}
+
+h2 {
+    color: #ffd1ed;
+    margin-bottom: 12px;
+}
+
+p {
+    color: #ddd4ee;
+    line-height: 1.6;
+}
+
+.hidden {
+    display: none !important;
+}
+
+button {
+    border: none;
+    cursor: pointer;
+    font-weight: bold;
+    touch-action: manipulation;
+}
+
+.main-btn {
+    background: linear-gradient(135deg, #ff4eb5, #9c62ff);
+    color: white;
+    border-radius: 15px;
+    padding: 15px 28px;
+    font-size: 17px;
+    margin-top: 22px;
+    box-shadow: 0 8px 25px #ff48b855;
+}
+
+.main-btn:active {
+    transform: scale(.94);
+}
+
+.start-emoji {
+    font-size: 85px;
+    margin: 20px;
+    animation: bounce 1.3s infinite;
+}
+
+@keyframes bounce {
+    50% { transform: translateY(-12px) rotate(8deg); }
+}
+
+.topbar {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    margin: 15px 0;
+}
+
+.info {
+    background: #ffffff15;
+    border: 1px solid #ffffff15;
+    padding: 10px;
+    border-radius: 12px;
+    flex: 1;
+    font-size: 13px;
+}
+
+.info strong {
+    color: #ff9bd7;
+    font-size: 19px;
+}
+
+.progress {
+    height: 10px;
+    width: 100%;
+    border-radius: 20px;
+    background: #ffffff20;
+    overflow: hidden;
+    margin: 15px 0 20px;
+}
+
+.bar {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, #ff4eb5, #9b6aff);
+    transition: width .4s;
+}
+
+.level-name {
+    font-size: 23px;
+    color: #ff9bd7;
+    margin-bottom: 8px;
+}
+
+.level-emoji {
+    font-size: 38px;
+    margin-bottom: 10px;
+}
+
+.arena {
+    position: relative;
+    width: 100%;
+    height: 360px;
+    background: radial-gradient(circle, #ffffff0d, transparent 70%), #100d22;
+    border: 2px dashed #ff8bd177;
+    border-radius: 20px;
+    overflow: hidden;
+    margin-top: 15px;
+    touch-action: none;
+}
+
+.target {
+    position: absolute;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: none;
+    cursor: pointer;
+    touch-action: none;
+    user-select: none;
+    transform: translate(-50%, -50%);
+    transition: left .12s ease, top .12s ease;
+}
+
+.pink-button {
+    width: 115px;
+    height: 65px;
+    border-radius: 18px;
+    background: linear-gradient(135deg, #ff4eb5, #b24eff);
+    color: white;
+    font-size: 16px;
+    box-shadow: 0 0 25px #ff4eb588;
+}
+
+.star {
+    width: 65px;
+    height: 65px;
+    background: transparent;
+    font-size: 48px;
+    filter: drop-shadow(0 0 12px gold);
+}
+
+.frog {
+    width: 85px;
+    height: 85px;
+    border-radius: 50%;
+    background: #75e88a;
+    font-size: 55px;
+    box-shadow: 0 0 25px #58ff7a66;
+}
+
+.candy {
+    width: 65px;
+    height: 65px;
+    background: #ffffff1b;
+    border-radius: 50%;
+    font-size: 45px;
+    box-shadow: 0 0 20px #ff7ac755;
+}
+
+.bunny {
+    width: 100px;
+    height: 100px;
+    background: #ffffff16;
+    border: 2px solid #ffb5e1;
+    border-radius: 50%;
+    font-size: 65px;
+    box-shadow: 0 0 30px #ff6ec655;
+}
+
+.message {
+    min-height: 42px;
+    margin-top: 15px;
+    font-size: 25px;
+    color: #ffacd9;
+}
+
+.bottom-text {
+    color: #a9a0c0;
+    font-size: 12px;
+    margin-top: 20px;
+}
+
+.win-emoji {
+    font-size: 100px;
+    margin: 20px;
+    animation: bounce 1s infinite;
+}
+
+@media(max-width: 500px) {
+    .container {
+        padding: 17px 12px;
+    }
+
+    .arena {
+        height: 330px;
+    }
+
+    .level-name {
+        font-size: 20px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <!-- HALAMAN SELAMAT DATANG -->
+    <section id="start">
+
+        <div class="start-emoji">💗</div>
+
+        <h1>WELCOME!</h1>
+
+        <h2>SELAMAT DATANG DI WEB ABANG AM</h2>
+
+        <p style="margin-top:20px">
+            Hai Qia! Selamat bermain, semangat ya 💗
+        </p>
+
+        <div style="font-size:40px;margin:25px 0">
+            🌸 ✨ 🎀 ✨ 🌸
+        </div>
+
+        <p style="color:#ffacd9">
+            Ada sesuatu yang menunggumu! 👀
+        </p>
+
+        <button class="main-btn" onclick="showGameIntro()">
+            MASUK WEBSITE 💗
+        </button>
+
+    </section>
+
+
+    <!-- HALAMAN PENGANTAR GAME -->
+    <section id="gameIntro" class="hidden">
+
+        <div class="start-emoji">😈</div>
+
+        <h1>QIA RAGE GAME</h1>
+
+        <h2>EXTREME EDITION</h2>
+
+        <p>Berani menerima tantangannya?</p>
+
+        <div style="font-size:45px;margin:25px">
+            🎮 ⭐ 🐸 🍬 🐰
+        </div>
+
+        <button class="main-btn" onclick="startGame()">
+            MULAI TANTANGAN 😈
+        </button>
+
+    </section>
+
+
+    <!-- HALAMAN GAME -->
+    <section id="game" class="hidden">
+
+        <h1>QIA RAGE GAME</h1>
+
+        <div class="topbar">
+
+            <div class="info">
+                LEVEL<br>
+                <strong id="levelText">1/5</strong>
+            </div>
+
+            <div class="info">
+                SKOR<br>
+                <strong id="scoreText">0</strong>
+            </div>
+
+            <div class="info">
+                TARGET<br>
+                <strong id="countText">0/3</strong>
+            </div>
+
+        </div>
+
+        <div class="progress">
+            <div class="bar" id="progress"></div>
+        </div>
+
+        <div class="level-emoji" id="levelEmoji">😈</div>
+
+        <div class="level-name" id="levelName">
+            TANGKAP AKU!
+        </div>
+
+        <p id="instruction">👆</p>
+
+        <div class="arena" id="arena"></div>
+
+        <div class="message" id="message">😜</div>
+
+        <button class="main-btn hidden" id="nextButton" onclick="nextLevel()">
+            LANJUT ➜
+        </button>
+
+    </section>
+
+
+    <!-- HALAMAN KEMENANGAN -->
+    <section id="finish" class="hidden">
+
+        <div class="win-emoji">🏆</div>
+
+        <h1>QIA MENANG!</h1>
+
+        <h2>SEMUA LEVEL SELESAI!</h2>
+
+        <div style="font-size:55px;margin:20px">
+            🎉 🎊 🎉
+        </div>
+
+        <p>Ternyata Qia jago juga! 😂</p>
+
+        <div class="info" style="margin-top:20px">
+            TOTAL SKOR<br>
+            <strong id="finalScore">0</strong>
+        </div>
+
+        <button class="main-btn" onclick="location.reload()">
+            MAIN LAGI 🔄
+        </button>
+
+    </section>
+
+    <div class="bottom-text">
+        MADE WITH LOVE BY ABANG AM 💗
+    </div>
+
+</div>
+
+
+<script>
+
+let level = 0;
+let score = 0;
+let caught = 0;
+let target = null;
+let moveTimer = null;
+let spawnTimer = null;
+let gameTimeout = null;
+let active = false;
+let audioContext = null;
+
+const arena = document.getElementById("arena");
+
+const levelData = [
+    {
+        name: "TANGKAP AKU!",
+        emoji: "😈",
+        instruction: "👆",
+        goal: 3
+    },
+    {
+        name: "KEJAR BINTANG!",
+        emoji: "⭐",
+        instruction: "⭐ 👆",
+        goal: 5
+    },
+    {
+        name: "KODOK LOMPAT!",
+        emoji: "🐸",
+        instruction: "🐸 👆",
+        goal: 5
+    },
+    {
+        name: "TANGKAP PERMEN!",
+        emoji: "🍬",
+        instruction: "🍬 👆",
+        goal: 6
+    },
+    {
+        name: "BOS KELINCI!",
+        emoji: "🐰",
+        instruction: "🐰 👆",
+        goal: 7
+    }
+];
+
+
+// HALAMAN PEMBUKA
+function showGameIntro() {
+    document.getElementById("start").classList.add("hidden");
+    document.getElementById("gameIntro").classList.remove("hidden");
+}
+
+
+// EFEK SUARA
+function sound(frequency = 500, duration = 0.08) {
+    try {
+        if (!audioContext) {
+            audioContext = new (window.AudioContext || window.webkitAudioContext)();
+        }
+
+        if (audioContext.state === "suspended") {
+            audioContext.resume();
+        }
+
+        const oscillator = audioContext.createOscillator();
+        const gain = audioContext.createGain();
+
+        oscillator.connect(gain);
+        gain.connect(audioContext.destination);
+
+        oscillator.frequency.value = frequency;
+        gain.gain.setValueAtTime(.08, audioContext.currentTime);
+
+        gain.gain.exponentialRampToValueAtTime(
+            .001,
+            audioContext.currentTime + duration
+        );
+
+        oscillator.start();
+        oscillator.stop(audioContext.currentTime + duration);
+
+    } catch(e) {}
+}
+
+
+// GETARAN HP
+function vibrate() {
+    if (navigator.vibrate) navigator.vibrate(30);
+}
+
+
+// MULAI GAME
+function startGame() {
+    document.getElementById("gameIntro").classList.add("hidden");
+    document.getElementById("game").classList.remove("hidden");
+
+    loadLevel();
+}
+
+
+// HAPUS TIMER
+function clearGameTimers() {
+    clearInterval(moveTimer);
+    clearInterval(spawnTimer);
+    clearTimeout(gameTimeout);
+
+    moveTimer = null;
+    spawnTimer = null;
+    gameTimeout = null;
+}
+
+
+// LOAD LEVEL
+function loadLevel() {
+    clearGameTimers();
+
+    active = true;
+    caught = 0;
+    target = null;
+
+    arena.innerHTML = "";
+
+    document.getElementById("nextButton").classList.add("hidden");
+    document.getElementById("message").textContent = "😜";
+
+    const data = levelData[level];
+
+    document.getElementById("levelText").textContent =
+        (level + 1) + "/5";
+
+    document.getElementById("scoreText").textContent = score;
+
+    document.getElementById("countText").textContent =
+        "0/" + data.goal;
+
+    document.getElementById("progress").style.width =
+        (level / 5 * 100) + "%";
+
+    document.getElementById("levelName").textContent = data.name;
+    document.getElementById("levelEmoji").textContent = data.emoji;
+    document.getElementById("instruction").textContent = data.instruction;
+
+    if (level === 0) levelOne();
+    if (level === 1) levelTwo();
+    if (level === 2) levelThree();
+    if (level === 3) levelFour();
+    if (level === 4) levelFive();
+}
+
+
+// POSISI ACAK
+function randomPosition(element) {
+    const padding = 55;
+
+    const maxX = Math.max(
+        padding,
+        arena.clientWidth - padding
+    );
+
+    const maxY = Math.max(
+        padding,
+        arena.clientHeight - padding
+    );
+
+    element.style.left =
+        padding + Math.random() * (maxX - padding) + "px";
+
+    element.style.top =
+        padding + Math.random() * (maxY - padding) + "px";
+}
+
+
+// MEMBUAT TARGET
+function createTarget(className, emoji, onCatch) {
+    const element = document.createElement("button");
+
+    element.className = "target " + className;
+    element.textContent = emoji;
+    element.setAttribute("aria-label", "Target");
+
+    randomPosition(element);
+
+    element.addEventListener("pointerdown", function(event) {
+        event.preventDefault();
+
+        if (!active || element !== target) return;
+
+        onCatch(element);
+    });
+
+    arena.appendChild(element);
+    target = element;
+
+    return element;
+}
+
+
+// UPDATE TARGET
+function updateCount() {
+    document.getElementById("countText").textContent =
+        caught + "/" + levelData[level].goal;
+}
+
+
+// GERAKKAN TARGET
+function moveTarget(element) {
+    if (!active || !element || !element.isConnected) return;
+
+    randomPosition(element);
+}
+
+
+// LEVEL SELESAI
+function finishLevel() {
+    if (!active) return;
+
+    active = false;
+
+    clearGameTimers();
+
+    score += 100;
+
+    document.getElementById("scoreText").textContent = score;
+
+    document.getElementById("progress").style.width =
+        ((level + 1) / 5 * 100) + "%";
+
+    document.getElementById("message").textContent = "🎉😎🎉";
+
+    sound(900, .2);
+
+    document.getElementById("nextButton").classList.remove("hidden");
+}
+
+
+// LEVEL 1: TOMBOL KABUR
+function levelOne() {
+
+    const btn = createTarget("pink-button", "KLIK!", () => {
+
+        caught++;
+        updateCount();
+        sound(750);
+        vibrate();
+
+        if (caught >= 3) {
+            finishLevel();
+            return;
+        }
+
+        document.getElementById("message").textContent = "HAHAHA 😂";
+
+        setTimeout(() => {
+            if (!active) return;
+
+            btn.textContent = "KLIK!";
+            moveTarget(btn);
+
+        }, 150);
+    });
+
+    moveTimer = setInterval(() => {
+
+        if (!active) return;
+
+        btn.textContent =
+            Math.random() > .5 ? "GA KENA!" : "CARI AKU!";
+
+        moveTarget(btn);
+
+    }, 700);
+}
+
+
+// LEVEL 2: BINTANG
+function levelTwo() {
+
+    const star = createTarget("star", "⭐", () => {
+
+        caught++;
+        updateCount();
+        sound(850);
+        vibrate();
+
+        if (caught >= 5) {
+            finishLevel();
+            return;
+        }
+
+        document.getElementById("message").textContent = "✨😂";
+
+        setTimeout(() => {
+            if (active) moveTarget(star);
+        }, 150);
+    });
+
+    moveTimer = setInterval(() => {
+        moveTarget(star);
+    }, 550);
+}
+
+
+// LEVEL 3: KODOK
+function levelThree() {
+
+    const frog = createTarget("frog", "🐸", () => {
+
+        caught++;
+        updateCount();
+        sound(650);
+        vibrate();
+
+        if (caught >= 5) {
+            finishLevel();
+            return;
+        }
+
+        document.getElementById("message").textContent = "KROAK! 🐸";
+
+        setTimeout(() => {
+            if (active) moveTarget(frog);
+        }, 150);
+    });
+
+    moveTimer = setInterval(() => {
+        moveTarget(frog);
+    }, 450);
+}
+
+
+// LEVEL 4: PERMEN
+function levelFour() {
+
+    function spawnCandy() {
+
+        if (!active) return;
+
+        if (target && target.isConnected) {
+            target.remove();
+        }
+
+        const candy = createTarget("candy", "🍬", () => {
+
+            caught++;
+            updateCount();
+            sound(950);
+            vibrate();
+
+            if (caught >= 6) {
+                finishLevel();
+                return;
+            }
+
+            candy.remove();
+
+            document.getElementById("message").textContent = "NYAM! 😋";
+
+            clearTimeout(gameTimeout);
+            gameTimeout = setTimeout(spawnCandy, 180);
+        });
+
+        gameTimeout = setTimeout(() => {
+
+            if (!active || !candy.isConnected) return;
+
+            candy.remove();
+
+            document.getElementById("message").textContent = "KEHILANGAN! 😭";
+
+            setTimeout(spawnCandy, 120);
+
+        }, 850);
+    }
+
+    spawnCandy();
+}
+
+
+// LEVEL 5: KELINCI
+function levelFive() {
+
+    const bunny = createTarget("bunny", "🐰", () => {
+
+        caught++;
+        updateCount();
+        sound(1000);
+        vibrate();
+
+        if (caught >= 7) {
+            finishLevel();
+            return;
+        }
+
+        document.getElementById("message").textContent =
+            ["WADUH! 😂", "HOP HOP! 🐰", "BELUM KENA! 😈"][
+                Math.floor(Math.random() * 3)
+            ];
+
+        setTimeout(() => {
+            if (active) moveTarget(bunny);
+        }, 100);
+    });
+
+    moveTimer = setInterval(() => {
+        moveTarget(bunny);
+    }, 350);
+}
+
+
+// LANJUT LEVEL
+function nextLevel() {
+
+    if (active) return;
+
+    level++;
+
+    if (level >= 5) {
+
+        clearGameTimers();
+
+        document.getElementById("game").classList.add("hidden");
+        document.getElementById("finish").classList.remove("hidden");
+
+        document.getElementById("finalScore").textContent = score;
+
+        sound(1000, .3);
+
+        return;
+    }
+
+    loadLevel();
+}
+
+</script>
+
+</body>
+</html>
